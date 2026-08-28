@@ -1,37 +1,91 @@
-# Architecture
+<a name="top"></a>
+# 🏗️ Architecture
+
+[← Back to README](../README.md)
 
 ## System Overview
 
-The application is a monorepo with two deployable services and no shared database — all state for an in-progress or completed assessment lives in the backend's in-memory store for the lifetime of the process.
+A monorepo with two independently deployed services and **no database** — all state lives in the backend's in-memory store for the process lifetime, per assignment scope.
 
-## Backend (`apps/api`)
+```mermaid
+flowchart LR
+    subgraph Frontend["apps/web — Next.js"]
+        UP[Upload Page]
+        PR[Processing Page]
+        AS[Assessment Page]
+    end
 
-Layered by responsibility:
+    subgraph Backend["apps/api — FastAPI"]
+        R[Routes]
+        S[Services]
+        AI[AI Client]
+        PIPE[Pipeline]
+        MEM[(In-Memory Store)]
+    end
 
-- **`api/routes/`** — thin HTTP handlers only; no business logic
-- **`services/`** — the actual extraction/mapping/assembly logic
-- **`ai/`** — everything specific to talking to the AI provider (client, prompts, response parsing) is isolated here so it can be swapped without touching services
-- **`processing/pipeline.py`** — orchestrates the full flow end-to-end, updating job status as it progresses
-- **`storage/memory_store.py`** — single in-memory store for jobs, assessments, and page images
-- **`schemas/`** — Pydantic models that double as the API's request/response contracts and the internal domain model (no separate ORM layer since there's no database)
+    UP --> R
+    PR --> R
+    AS --> R
+    R --> PIPE
+    PIPE --> S
+    S --> AI
+    PIPE --> MEM
+    R --> MEM
+```
 
-## Frontend (`apps/web`)
+## Backend Layers (`apps/api`)
 
-Standard Next.js App Router structure:
+| Layer | Responsibility |
+|---|---|
+| `api/routes/` | Thin HTTP handlers — no business logic |
+| `services/` | Extraction, mapping, grading, assembly logic |
+| `ai/` | Provider-specific client, prompts, response parsing |
+| `processing/pipeline.py` | Orchestrates the end-to-end flow, updates job status |
+| `storage/memory_store.py` | Single in-memory store: jobs, assessments, page images |
+| `schemas/` | Pydantic models — API contracts *and* internal domain model |
 
-- **`app/`** — three routes: upload (`/`), processing (`/processing`), assessment (`/assessment`)
-- **`components/`** — organized by feature area (upload, processing, assessment, layout, ui)
-- **`hooks/`** — encapsulate async state (`useUpload`, `useJobPolling`, `useAssessment`)
-- **`lib/api.ts`** — the only file that knows the backend's URL/endpoints
-- **`types/`** — TypeScript interfaces mirroring the backend's Pydantic schemas field-for-field
+## Frontend Layers (`apps/web`)
 
-## Data Flow
+| Layer | Responsibility |
+|---|---|
+| `app/` | Routes: upload (`/`), processing (`/processing`), assessment (`/assessment`) |
+| `components/` | Grouped by feature: upload, processing, assessment, layout, ui |
+| `hooks/` | Async state — `useUpload`, `useJobPolling`, `useAssessment` |
+| `lib/api.ts` | Single source of truth for backend URL/endpoints |
+| `types/` | TypeScript interfaces mirroring backend Pydantic schemas |
 
-1. Frontend `POST`s both files to `/api/v1/upload`, receives a `job_id` immediately (processing runs as a background task, not synchronously in the request)
-2. Frontend polls `/api/v1/process/{job_id}` every 2 seconds until `stage` is `complete` or `failed`
-3. On completion, frontend fetches `/api/v1/assessment/{assessment_id}` for the full result
-4. Answer sheet pages are served as raw images via `/api/v1/assessment/{assessment_id}/pages/{page}`, rendered directly in an `<img>` tag with highlight overlays positioned on top
+## Request Flow
+
+```mermaid
+sequenceDiagram
+    participant F as Frontend
+    participant B as Backend (background task)
+    participant M as Memory Store
+
+    F->>B: POST /api/v1/upload
+    B-->>F: 202 job_id
+    B->>M: create_job()
+    Note over B: Runs pipeline asynchronously
+    B->>M: update_job() per stage
+    F->>B: GET /api/v1/process/{job_id} (poll)
+    B->>M: get_job()
+    B-->>F: stage + progress
+    F->>B: GET /api/v1/assessment/{id}
+    B->>M: get_assessment()
+    B-->>F: Full assessment JSON
+    F->>B: GET /api/v1/assessment/{id}/pages/{n}
+    B->>M: get_page_image()
+    B-->>F: PNG bytes
+```
 
 ## Why No Database
 
-Per the assignment's explicit constraint ("in-memory storage is sufficient"), introducing Postgres/Mongo/Redis would add deployment complexity (connection strings, migrations, hosting cost) without functional benefit for a single-session, single-assessment workflow. If persistence across restarts became a real requirement, `memory_store.py`'s interface is small enough to swap for a real database without touching any service or route code.
+The assignment explicitly allows in-memory storage. Adding Postgres/Mongo/Redis would add deployment overhead (connections, migrations, hosting) with no functional benefit for a single-session workflow. `memory_store.py`'s interface is small enough to swap for a real database later without touching services or routes.
+
+---
+
+<div align="right">
+
+[⬆️ Back to Top](#top)
+
+</div>
