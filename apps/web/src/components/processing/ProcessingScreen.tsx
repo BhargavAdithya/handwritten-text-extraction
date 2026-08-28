@@ -32,7 +32,7 @@ export function ProcessingScreen({ jobId }: ProcessingScreenProps) {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 text-center px-6">
+      <div className="flex flex-col items-center justify-center gap-4 text-center px-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
         <div className="h-14 w-14 rounded-full bg-red-50 flex items-center justify-center">
           <AlertCircle size={26} className="text-red-500" />
         </div>
