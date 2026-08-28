@@ -8,6 +8,13 @@ class MappingStatus(str, Enum):
     UNMATCHED = "unmatched"
 
 
+class GradeVerdict(str, Enum):
+    CORRECT = "correct"
+    PARTIALLY_CORRECT = "partially_correct"
+    INCORRECT = "incorrect"
+    NOT_GRADED = "not_graded"
+
+
 class Mapping(BaseModel):
     question_id: str
     answer_id: str | None = Field(default=None, description="Null when status is 'unanswered'")
@@ -17,3 +24,7 @@ class Mapping(BaseModel):
         default="label_match",
         description="How the mapping was determined: 'label_match' or 'semantic_match'",
     )
+    verdict: GradeVerdict = GradeVerdict.NOT_GRADED
+    marks_awarded: float | None = None
+    marks_total: float = 1.0
+    feedback: str | None = None

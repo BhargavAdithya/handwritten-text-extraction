@@ -2,6 +2,7 @@ import { Question } from "./question";
 import { Answer } from "./answer";
 
 export type MappingStatus = "matched" | "unanswered" | "unmatched";
+export type GradeVerdict = "correct" | "partially_correct" | "incorrect" | "not_graded";
 
 export interface Mapping {
   question_id: string;
@@ -9,6 +10,10 @@ export interface Mapping {
   confidence: number;
   status: MappingStatus;
   method: string;
+  verdict: GradeVerdict;
+  marks_awarded: number | null;
+  marks_total: number;
+  feedback: string | null;
 }
 
 export interface AssessmentSummary {
@@ -17,6 +22,9 @@ export interface AssessmentSummary {
   unanswered: number;
   unmatched: number;
   average_confidence: number | null;
+  total_marks_awarded: number | null;
+  total_marks_possible: number | null;
+  overall_feedback: string | null;
 }
 
 export interface Assessment {

@@ -16,7 +16,7 @@ class AIClient:
         if not settings.gemini_api_key:
             raise AIProcessingError("GEMINI_API_KEY is not configured.")
         self._client = genai.Client(api_key=settings.gemini_api_key)
-        self._model = "gemini-2.0-flash"
+        self._model = "gemini-3.6-flash"
 
     def generate_from_image(self, prompt: str, image_bytes: bytes, mime_type: str = "image/png") -> str:
         """Sends a single image + text prompt, returns raw text response."""

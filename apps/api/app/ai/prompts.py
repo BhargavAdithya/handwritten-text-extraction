@@ -77,3 +77,28 @@ If none of the unanswered questions plausibly match this answer's content, retur
   "reasoning": "brief one-sentence reasoning"
 }}
 """
+
+
+GRADING_PROMPT = """You are grading a student's handwritten answer.
+
+Question:
+"{question_text}"
+
+Student's answer (extracted from handwriting, may contain minor OCR errors):
+"{answer_text}"
+
+Evaluate the answer for correctness and completeness relative to the question.
+
+Return ONLY valid JSON matching this exact structure:
+{{
+  "verdict": "correct",
+  "marks_awarded": 1.0,
+  "marks_total": 1.0,
+  "feedback": "One short sentence of specific, constructive feedback."
+}}
+
+"verdict" must be one of: "correct", "partially_correct", "incorrect".
+"marks_total" is always 1.0 (single-mark-per-question scale for simplicity).
+"marks_awarded" must be between 0.0 and 1.0, reflecting partial credit where appropriate.
+Keep "feedback" concise — one sentence, specific to what was right or missing.
+"""

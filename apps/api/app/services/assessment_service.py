@@ -21,12 +21,22 @@ def build_assessment(
         if matched_confidences else None
     )
 
+    graded_mappings = [m for m in mappings if m.marks_awarded is not None]
+    total_awarded = (
+        round(sum(m.marks_awarded for m in graded_mappings), 2) if graded_mappings else None
+    )
+    total_possible = (
+        round(sum(m.marks_total for m in mappings), 2) if mappings else None
+    )
+
     summary = AssessmentSummary(
         total_questions=len(questions),
         answered=answered_count,
         unanswered=unanswered_count,
         unmatched=len(unmatched_answers),
         average_confidence=avg_confidence,
+        total_marks_awarded=total_awarded,
+        total_marks_possible=total_possible,
     )
 
     return Assessment(

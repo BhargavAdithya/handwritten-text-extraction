@@ -8,7 +8,9 @@ load_dotenv()
 class Settings:
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
     environment: str = os.getenv("ENVIRONMENT", "development")
-    cors_origins: list[str] = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+    cors_origins: list[str] = [
+        origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if origin.strip()
+    ]
     max_upload_size_mb: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "15"))
     allowed_mime_types: tuple[str, ...] = (
         "application/pdf",

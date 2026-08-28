@@ -1,27 +1,76 @@
-# Node
+# ============================
+# Node / pnpm / Next.js
+# ============================
 node_modules/
 .pnpm-store/
 .next/
 .turbo/
+out/
 dist/
 build/
-*.log
+*.tsbuildinfo
+next-env.d.ts
 
-# Python
+# Next.js debug/log
+.vercel
+
+# ============================
+# Python / FastAPI
+# ============================
 venv/
 .venv/
+env/
+ENV/
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.cover
 
-# Env files
+# ============================
+# Environment variables (never commit real secrets)
+# ============================
 .env
 .env.local
+.env.*.local
+apps/api/.env
+apps/web/.env.local
 !.env.example
+!apps/api/.env.example
+!apps/web/.env.example
 
-# OS
+# ============================
+# Logs
+# ============================
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ============================
+# OS-specific
+# ============================
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Misc
+# ============================
+# Editor / IDE
+# ============================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ============================
+# Misc project artifacts
+# ============================
 structure_check.txt
+*.tmp

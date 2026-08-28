@@ -11,6 +11,9 @@ class AssessmentSummary(BaseModel):
     unanswered: int
     unmatched: int
     average_confidence: float | None = None
+    total_marks_awarded: float | None = None
+    total_marks_possible: float | None = None
+    overall_feedback: str | None = None
 
 
 class Assessment(BaseModel):
